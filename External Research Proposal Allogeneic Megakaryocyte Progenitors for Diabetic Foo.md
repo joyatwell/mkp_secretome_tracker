@@ -1,0 +1,11 @@
+"What would you do with a vial of cryopreserved megakaryocyte progenitors?"
+
+I asked Claude that over the weekend after sharing my master's thesis data and abandoned patent from Cellerant, where I ran the in vitro and in vivo work on that product—an NIH-funded program that won a follow-on NCI SBIR contract toward an IND. For over a decade the data sat unopened, and I always wondered how far the idea could have gone.
+
+Working through the data together, Claude looked past the original thrombocytopenia indication and proposed repurposing the cells' growth-factor cargo for diabetic foot ulcers. Then I raised the decisive objection against my own idea: those cells were engineered to home to bone marrow and leave the periphery within a day—a problem for anything applied to a wound. Claude countered by suggesting we test the cell-free secretome instead, changing the product before a single experiment ran. From there, I scoped how the work would actually get done: which vendors run which stage, what each is accountable for, and the stage-gates that decide whether the next phase gets funded.
+
+What struck me was how much ground we covered before touching a bench—moving from in vitro characterization through in vivo proof of concept to a clinical route in a single weekend, surfacing flaws that would otherwise have cost months experimentally. But a plan is where the easy part ends. Biology has to be tested in a real lab, by real vendors, under real regulations, and that is the work I do.
+
+That is why I understood Mithril Medicine immediately. Generating ideas is getting faster; turning them into reliable data through outside labs is still the hard part. For 12 years I've run projects across 50+ specialty labs and CROs, from preclinical studies through Phase 1 to Phase 3 trials. I work this way daily.
+
+I believe AI can do enormous good when thoughtful people use it carefully, and Anthropic is the company I trust to build it. I use it ambitiously and verify it the way I verify vendors, because in drug development mistakes reach patients. I want to bring that to Anthropic's Life Sciences team, including surfacing where AI works and where it falls short.
