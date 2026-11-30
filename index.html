@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=5">
+  <link rel="stylesheet" href="assets/styles.css?v=6">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23C86446'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23FAF9F6'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -45,9 +45,9 @@
 
   <nav class="tabs-bar" aria-label="Sections">
     <div class="wrap tabs" role="tablist">
-      <button class="tab" role="tab" id="tab-about" aria-controls="view-about" data-view="about">About the Project</button>
-      <button class="tab" role="tab" id="tab-dashboard" aria-controls="view-dashboard" data-view="dashboard">Program Dashboard</button>
-      <button class="tab" role="tab" id="tab-vendors" aria-controls="view-vendors" data-view="vendors">Vendor Tracker</button>
+      <button class="tab" role="tab" id="tab-about" aria-controls="view-about" data-view="about"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>About the Project</button>
+      <button class="tab" role="tab" id="tab-dashboard" aria-controls="view-dashboard" data-view="dashboard"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Program Dashboard</button>
+      <button class="tab" role="tab" id="tab-vendors" aria-controls="view-vendors" data-view="vendors"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>Vendor Tracker</button>
     </div>
   </nav>
 
@@ -227,6 +227,38 @@
       </article>
 
       <div class="subhead">
+        <h2 class="h2">From stem cell to wound healing</h2>
+        <p class="muted">How a donor blood stem cell becomes the growth-factor payload in the secretome.</p>
+      </div>
+      <figure class="card journey">
+        <p class="journey-swipe" aria-hidden="true">Swipe to see all six stages →</p>
+        <div class="journey-scroll">
+          <div class="journey-inner">
+            <a class="journey-img" href="assets/cell-journey.jpg" target="_blank" rel="noopener" aria-label="Open the illustration full size">
+              <picture>
+                <source srcset="assets/cell-journey.webp" type="image/webp">
+                <img src="assets/cell-journey.jpg" width="2000" height="532" loading="lazy"
+                  alt="Illustration of six stages: a small hematopoietic stem cell becomes a megakaryocyte progenitor, which matures into a very large megakaryocyte with a lobed nucleus and branching proplatelets. These shed small pale platelets, which release a cloud of growth factors, leading to a cross-section of healing skin with new blood vessels.">
+              </picture>
+            </a>
+            <ol class="journey-labels">
+              <li style="--x:2.9%" class="jl-first"><b>HSC</b><span>Blood stem cell (CD34+)</span></li>
+              <li style="--x:13.1%" class="jl-mkp"><b>MKP</b><span>Megakaryocyte progenitor</span></li>
+              <li style="--x:33.8%"><b>Megakaryocyte</b><span>Sheds proplatelets</span></li>
+              <li style="--x:56.3%"><b>Platelets</b><span>Granules hold the factors</span></li>
+              <li style="--x:72.1%"><b>Growth factors</b><span class="jl-gf">
+                <button class="gf" data-gf="PDGF" aria-haspopup="dialog" aria-expanded="false">PDGF</button>
+                <button class="gf" data-gf="VEGF" aria-haspopup="dialog" aria-expanded="false">VEGF</button>
+                <button class="gf" data-gf="EGF" aria-haspopup="dialog" aria-expanded="false">EGF</button>
+                <button class="gf" data-gf="TGF-β" aria-haspopup="dialog" aria-expanded="false">TGF-β</button></span></li>
+              <li style="--x:91.4%" class="jl-last"><b>Wound healing</b><span>New vessels, closure, repair</span></li>
+            </ol>
+          </div>
+        </div>
+        <figcaption>The secretome is the growth-factor cargo of stages 3–5, collected without the cells. Click the image to view it full size. Illustration generated with Claude.</figcaption>
+      </figure>
+
+      <div class="subhead">
         <h2 class="h2">The science at a glance</h2>
       </div>
       <div class="science">
@@ -265,7 +297,7 @@
                 <li><b>Megakaryocyte.</b> The MKP matures into a very large cell that packs PDGF, VEGF, EGF and TGF-β into storage granules (α-granules).</li>
                 <li><b>Platelets.</b> The megakaryocyte extends long branches (proplatelets) that shed platelets. Platelets carry the granules and release their growth factors when activated at an injury.</li>
               </ol>
-              <p class="hypo">In culture, the cells also secrete these factors into the medium. That conditioned medium, collected without the cells, is the secretome.</p>
+              <p class="hypo">In culture, the cells also secrete these factors into the medium. That conditioned medium, collected without the cells, is the secretome. The illustration above shows each stage.</p>
             </div>
           </div>
         </div>
@@ -387,7 +419,7 @@
     </div>
   </div>
 
-  <script src="assets/data.js?v=5"></script>
-  <script src="assets/app.js?v=5"></script>
+  <script src="assets/data.js?v=6"></script>
+  <script src="assets/app.js?v=6"></script>
 </body>
 </html>

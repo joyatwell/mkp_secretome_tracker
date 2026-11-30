@@ -9,6 +9,7 @@ Static single-page app for GitHub Pages. **No build step, no backend, no npm.** 
 | `assets/styles.css` | Whole design system: tokens on `:root`, then components, then responsive rules. |
 | `assets/data.js` | All editable data on `window.MKP`: `COLUMNS`, `DEFAULT_VENDORS`, `STEPS`, `STAGES`, `TIMELINE`, `GROWTH_FACTORS` (popover text), `RISKS`, `ASSUMPTIONS`, `DEFAULT_SHEET_URL`, `SCORECARD_DEFAULT`, `SCORECARDS`. |
 | `assets/app.js` | One IIFE: CSV parse/serialize, Google Sheet sync, timeline model, renderers, events. |
+| `assets/cell-journey.webp` / `.jpg` | Cell-journey illustration (HSC → MKP → megakaryocyte → platelets → growth factors → wound healing), cropped to 2000×532. Labels are HTML, positioned by `--x` percentages that match each stage's center in the image. Re-measure them if the image changes. |
 | `assets/og-image.png` | 1200×630 link-preview image. The `og:`/`twitter:` tags assume the site is at `https://joyatwell.github.io/work-sample/`; update them if it moves. |
 | `.nojekyll` | Stops GitHub Pages from running Jekyll. |
 
@@ -53,7 +54,8 @@ KPIs are derived from the vendor data:
   - Clicking a row (or an "Awarded vendors" pill) switches the scorecard and highlights the row. The drawer has a link down to it. Vendors without a scorecard show "selection not started".
   - Candidates are anonymized as Vendor A/B/C plus a descriptive type. Never put real company names on scored columns.
   - Totals come from the weights, and candidates are ranked by score.
-- About: origin story, science cards, and the patent card. The science cards stay short. Extra detail sits behind `.more-btn` expanders: "Why this could beat current care" and "What is an MKP?". Growth-factor tags open a popover, which becomes a bottom sheet at ≤720px. Keep these text-only; no inline illustrations. The inventor name stays as published, with a name-change note.
+- Tabs are pill buttons with icons. The active tab is filled terracotta, and the tab bar is white and sticky with a soft shadow.
+- About: origin story, the cell-journey figure (full width, scrolls sideways inside its card on phones, links to the full-size JPG, with clickable growth-factor tags in its labels), science cards, and the patent card. The science cards stay short. Extra detail sits behind `.more-btn` expanders: "Why this could beat current care" and "What is an MKP?". Growth-factor tags open a popover, which becomes a bottom sheet at ≤720px. Keep the expanders text-only. The one illustration is the cell-journey figure. The inventor name stays as published, with a name-change note.
 
 ## Google Sheet sync
 - `MKP.DEFAULT_SHEET_URL` (in `data.js`) is auto-synced on every page load. The built-in data renders first and stays as the fallback.
