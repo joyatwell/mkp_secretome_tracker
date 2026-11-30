@@ -7,7 +7,7 @@ Static single-page app for GitHub Pages. **No build step, no backend, no npm.** 
 |---|---|
 | `index.html` | Markup for header, banner, 3 tabs, drawer, sync modal, update modal, and growth-factor popover. Static About-tab content (story, science cards, patent card) and the link-preview meta tags live here. |
 | `assets/styles.css` | Whole design system: tokens on `:root`, then components, then responsive rules. |
-| `assets/data.js` | All editable data on `window.MKP`: `COLUMNS`, `DEFAULT_VENDORS`, `STEPS`, `STAGES`, `TIMELINE`, `GROWTH_FACTORS` (popover text), `RISKS`, `ASSUMPTIONS`, `SCORECARD`. |
+| `assets/data.js` | All editable data on `window.MKP`: `COLUMNS`, `DEFAULT_VENDORS`, `STEPS`, `STAGES`, `TIMELINE`, `GROWTH_FACTORS` (popover text), `RISKS`, `ASSUMPTIONS`, `DEFAULT_SHEET_URL`, `SCORECARD_DEFAULT`, `SCORECARDS`. |
 | `assets/app.js` | One IIFE: CSV parse/serialize, Google Sheet sync, timeline model, renderers, events. |
 | `assets/og-image.png` | 1200×630 link-preview image. The `og:`/`twitter:` tags assume the site is at `https://joyatwell.github.io/mkp_secretome_tracker/`; update them if it moves. |
 | `.nojekyll` | Stops GitHub Pages from running Jekyll. |
@@ -48,11 +48,16 @@ KPIs are derived from the vendor data:
 ## Tabs and views
 - Tab order is About the Project → Program Dashboard → Vendor Tracker (`VIEWS` in `app.js`), but the page **lands on Program Dashboard** unless the URL has `#about` or `#vendors`.
 - Dashboard: KPIs, "Generate Month 5 Program Update" (plain text built by `buildUpdate()` from the vendors, the timeline and the current slider scenario), stage cards, Gantt plus simulator, and the risk register with assumptions.
-- Vendor Tracker: filters, table, drawer, and the weighted selection scorecard. Totals are computed from `SCORECARD` weights, and vendors are ranked by score.
+- Vendor Tracker: filters, table, drawer, and the weighted selection scorecard.
+  - `SCORECARDS` is keyed by the exact `Vendor` name, and only vendors already awarded a contract have one.
+  - Clicking a row (or an "Awarded vendors" pill) switches the scorecard and highlights the row. The drawer has a link down to it. Vendors without a scorecard show "selection not started".
+  - Candidates are anonymized as Vendor A/B/C plus a descriptive type. Never put real company names on scored columns.
+  - Totals come from the weights, and candidates are ranked by score.
 - About: origin story, science cards, and the patent card. The science cards stay short. Extra detail sits behind `.more-btn` expanders: "Why this could beat current care" and "What is an MKP?". Growth-factor tags open a popover, which becomes a bottom sheet at ≤720px. Keep these text-only; no inline illustrations. The inventor name stays as published, with a name-change note.
 
 ## Google Sheet sync
-- The modal saves the URL to `localStorage` (`mkp.sheetUrl`). On load the app auto-syncs if a URL is saved.
+- `MKP.DEFAULT_SHEET_URL` (in `data.js`) is auto-synced on every page load. The built-in data renders first and stays as the fallback.
+- A link pasted in the modal is saved to `localStorage` (`mkp.sheetUrl`) and overrides the default in that browser only. "Reset to Default" clears it and re-syncs the default sheet.
 - `/pubhtml` and `/edit#gid=` links are rewritten to their CSV export URLs.
 - Parsing follows RFC 4180, so quoted commas, `""`, and embedded newlines are handled. Headers are matched ignoring case and spaces.
 - Any failure falls back to `DEFAULT_VENDORS` and shows an error badge.

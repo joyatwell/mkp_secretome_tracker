@@ -233,24 +233,112 @@ MKP.ASSUMPTIONS = [
   { title: 'Potency assay agreement', body: 'It becomes the release specification, so it is settled with the science lead before Stage 1 contracting, not negotiated afterwards.' }
 ];
 
-/* Weighted RFI scorecard for the Wound-Healing CRO award (anonymized). */
-MKP.SCORECARD = {
-  title: 'Wound-Healing CRO selection',
-  note: 'Weights locked at Month 4, before any RFI response arrived. Scores 1–5 from identical-question RFIs and capability calls.',
-  criteria: [
-    { name: 'Diabetic wound model experience (splinted db/db)', weight: 25 },
-    { name: 'Historical vehicle-control variance provided', weight: 20 },
-    { name: 'Animal colony availability & lead time', weight: 20 },
-    { name: 'Blinded histology hand-off & raw-data terms', weight: 15 },
-    { name: 'QA / audit readiness', weight: 10 },
-    { name: 'Cost vs. budget', weight: 10 }
-  ],
-  vendors: [
-    { name: 'Vendor A', role: 'Awarded (primary)', scores: [5, 4, 3, 5, 4, 3],
-      gaps: ['Colony lead time quoted at 6–8 wks; refundable reservation placed at Month 5.'] },
-    { name: 'Vendor B', role: 'Backup slot held', scores: [4, 3, 5, 3, 4, 4],
-      gaps: ['Vehicle-control variance from only 2 historical studies.', 'Raw instrument files not offered by default; added to SOW.'] },
-    { name: 'Vendor C', role: 'Not selected', scores: [3, 1, 4, 2, 3, 5],
-      gaps: ['Did not provide historical vehicle-control variance (non-answer).', 'Generalist model lab; no blinded external reader workflow.'] }
-  ]
+/* Default Google Sheet. Auto-synced on page load; DEFAULT_VENDORS stays the fallback.
+ * A /pubhtml link is rewritten to its CSV export automatically. Set to '' to disable. */
+MKP.DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTMkoZjVyAoGvS1yusKVP1XDvYW-x_LoxrmuRWRWQfFBdaiDJ9ulIHX2yspWH4CFyl_olzi2JmtANBG/pubhtml';
+
+/* Weighted RFI scorecards, keyed by the exact Vendor name in the tracker.
+ * Only vendors already awarded a contract have one. Candidates are anonymized
+ * (Vendor A/B/C + a descriptive type); scores 1–5; weights sum to 100. */
+MKP.SCORECARD_DEFAULT = 'Wound-Healing CRO';
+MKP.SCORECARDS = {
+  'Culture CDMO': {
+    note: 'Weights locked before the Stage 1 RFIs went out (pre-Month 1). Scores 1–5 from identical-question RFIs and capability calls.',
+    foot: 'Award follows the pre-agreed weights. Vendor B is qualified as the second culture source before Stage 2, the control for the “culture cannot scale” risk.',
+    criteria: [
+      { name: 'CD34+ expansion & megakaryocyte culture experience', weight: 25 },
+      { name: 'Donor pooling written into the process', weight: 20 },
+      { name: 'Lot capacity & scale-up path', weight: 20 },
+      { name: 'Raw data, deviation log & retention samples', weight: 15 },
+      { name: 'QA / audit readiness', weight: 10 },
+      { name: 'Cost vs. budget', weight: 10 }
+    ],
+    vendors: [
+      { name: 'Vendor A', label: 'Cell-therapy CDMO', role: 'Awarded (primary)', scores: [5, 4, 4, 5, 4, 3],
+        gaps: ['Six-week slot queue; Lot #1 start date fixed in the SOW.'] },
+      { name: 'Vendor B', label: 'Specialist culture CRO', role: 'Second source qualified', scores: [4, 5, 3, 4, 3, 4],
+        gaps: ['Maximum 2 lots in parallel; scale-up path not yet demonstrated.'] },
+      { name: 'Vendor C', label: 'Full-service CRO (bundled)', role: 'Not selected', scores: [3, 2, 4, 2, 4, 3],
+        gaps: ['Proposed bundling culture with assays; culture subcontractor not named.', 'Single-donor lots by default (non-answer on pooling).'] }
+    ]
+  },
+  'Protein Array Provider': {
+    note: 'Weights locked before the Stage 1 RFIs went out (pre-Month 1). Platform match is weighted highest so results compare directly with the 2010 dataset.',
+    foot: 'Award follows the pre-agreed weights. Staying on the original platform keeps every new lot comparable to the historical data.',
+    criteria: [
+      { name: 'Same array platform as the 2010 dataset', weight: 30 },
+      { name: 'Panel covers PDGF, VEGF, EGF, TGF-β and more', weight: 25 },
+      { name: 'Raw files & normalization controls', weight: 20 },
+      { name: 'Turnaround per lot', weight: 15 },
+      { name: 'Cost vs. budget', weight: 10 }
+    ],
+    vendors: [
+      { name: 'Vendor A', label: 'Multiplex array specialist', role: 'Awarded', scores: [5, 4, 5, 4, 3],
+        gaps: ['Standard panel lacks EGF; add-on ELISA written into the SOW.'] },
+      { name: 'Vendor B', label: 'Bead-based multiplex lab', role: 'Not selected', scores: [2, 5, 4, 5, 4],
+        gaps: ['Different platform: results not directly comparable to the 2010 data.'] },
+      { name: 'Vendor C', label: 'Academic proteomics core', role: 'Not selected', scores: [3, 3, 2, 2, 5],
+        gaps: ['No commitment to deliver raw instrument files.', 'Queue of 6+ weeks per lot.'] }
+    ]
+  },
+  'Functional Assay CRO': {
+    note: 'Weights locked before the Stage 1 RFIs went out (pre-Month 1). The neutralization panel is weighted as heavily as the core assays because it is a kill criterion.',
+    foot: 'Award follows the pre-agreed weights. Assay qualification on Vendor A’s platform also seeds the future potency (release) assay.',
+    criteria: [
+      { name: 'Primary fibroblast & keratinocyte migration assays', weight: 25 },
+      { name: 'Single-factor neutralization panel design', weight: 25 },
+      { name: 'High-glucose (diabetic) assay condition', weight: 15 },
+      { name: 'Assay qualification & potency-assay readiness', weight: 15 },
+      { name: 'Raw data terms', weight: 10 },
+      { name: 'Cost vs. budget', weight: 10 }
+    ],
+    vendors: [
+      { name: 'Vendor A', label: 'Primary-cell assay CRO', role: 'Awarded', scores: [5, 5, 4, 4, 4, 3],
+        gaps: ['Limited keratinocyte donor lot; a second lot reserved in the SOW.'] },
+      { name: 'Vendor B', label: 'Contract assay services group', role: 'Not selected', scores: [4, 3, 5, 4, 3, 4],
+        gaps: ['Neutralization panel limited to 2 factors.'] },
+      { name: 'Vendor C', label: 'Full-service CRO (bundled)', role: 'Not selected', scores: [3, 2, 2, 3, 3, 5],
+        gaps: ['No high-glucose assay condition offered.', 'Low price contingent on also taking the culture work.'] }
+    ]
+  },
+  'Wound-Healing CRO': {
+    note: 'Weights locked at Month 4, before any RFI response arrived. Scores 1–5 from identical-question RFIs and capability calls.',
+    foot: 'Award follows the pre-agreed weights. The runner-up is held as a backup slot, which is the mitigation for the animal-colony risk.',
+    criteria: [
+      { name: 'Diabetic wound model experience (splinted db/db)', weight: 25 },
+      { name: 'Historical vehicle-control variance provided', weight: 20 },
+      { name: 'Animal colony availability & lead time', weight: 20 },
+      { name: 'Blinded histology hand-off & raw-data terms', weight: 15 },
+      { name: 'QA / audit readiness', weight: 10 },
+      { name: 'Cost vs. budget', weight: 10 }
+    ],
+    vendors: [
+      { name: 'Vendor A', label: 'Wound-healing specialist CRO', role: 'Awarded (primary)', scores: [5, 4, 3, 5, 4, 3],
+        gaps: ['Colony lead time quoted at 6–8 wks; refundable reservation placed at Month 5.'] },
+      { name: 'Vendor B', label: 'Large full-service preclinical CRO', role: 'Backup slot held', scores: [4, 3, 5, 3, 4, 4],
+        gaps: ['Vehicle-control variance from only 2 historical studies.', 'Raw instrument files not offered by default; added to SOW.'] },
+      { name: 'Vendor C', label: 'Generalist in vivo lab', role: 'Not selected', scores: [3, 1, 4, 2, 3, 5],
+        gaps: ['Did not provide historical vehicle-control variance (non-answer).', 'Generalist model lab; no blinded external reader workflow.'] }
+    ]
+  },
+  'Histology Reader': {
+    note: 'Weights locked at Month 4, alongside the Wound-Healing CRO. Independence from the in vivo vendor is scored explicitly to protect blinding.',
+    foot: 'Award follows the pre-agreed weights. MSA/SOW is in progress; the scoring rubric is the next milestone (Month 7).',
+    criteria: [
+      { name: 'Blinded scoring workflow (one named reader)', weight: 25 },
+      { name: 'Picrosirius red & scar-quality scoring experience', weight: 25 },
+      { name: 'Independence from the in vivo CRO', weight: 15 },
+      { name: 'Digital whole-slide images & raw data', weight: 15 },
+      { name: 'Turnaround post-necropsy', weight: 10 },
+      { name: 'Cost vs. budget', weight: 10 }
+    ],
+    vendors: [
+      { name: 'Vendor A', label: 'Veterinary pathology group', role: 'Selected (MSA/SOW)', scores: [5, 5, 5, 4, 3, 3],
+        gaps: ['Scoring rubric not yet final (milestone Month 7).'] },
+      { name: 'Vendor B', label: 'In-house pathology at the in vivo CRO', role: 'Not selected', scores: [2, 4, 1, 4, 5, 5],
+        gaps: ['Not independent of the in vivo vendor, so blinding cannot be guaranteed.'] },
+      { name: 'Vendor C', label: 'Academic histology core', role: 'Not selected', scores: [3, 3, 5, 2, 2, 4],
+        gaps: ['Glass slides only; no digital whole-slide images.'] }
+    ]
+  }
 };

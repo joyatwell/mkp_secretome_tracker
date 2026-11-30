@@ -511,7 +511,15 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 .sctable { table-layout: fixed; }
 .sctable th:first-child { width: 30%; }
 .sctable th.sc-v { color: var(--ink); font-size: 13px; letter-spacing: 0; text-transform: none; }
+.sctable th.sc-v em { display: block; font-style: normal; font-size: 12px; font-weight: 600; color: var(--ink); margin-top: 1px; }
 .sctable th.sc-v span { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.sc-pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.sc-empty { padding: 28px 24px; text-align: center; }
+.sc-empty p { margin: 0 auto; max-width: 560px; font-size: 13.5px; color: var(--muted); }
+.sc-empty .sc-empty-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.vtable tbody tr.row-selected { background: #FBF3EF; }
+.vtable tbody tr.row-selected td:first-child { box-shadow: inset 3px 0 0 var(--terracotta); }
+.d-sc-link { margin-top: 4px; }
 .sctable th.sc-v.win span { color: var(--teal); font-weight: 600; }
 .sctable td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .sctable .num { text-align: right; width: 84px; font-variant-numeric: tabular-nums; }

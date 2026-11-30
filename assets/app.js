@@ -25,6 +25,7 @@
     mode: 'par',
     slip: 0,
     openStage: null,
+    selectedVendor: MKP.SCORECARD_DEFAULT,
     drawerReturn: null
   };
 
@@ -425,7 +426,7 @@
       var idx = state.vendors.indexOf(v);
       var si = stepIndex(v.CurrentStep);
       var mini = MKP.STEPS.map(function (_, i) { return '<i class="' + (i < si ? 'done' : i === si ? 'cur' : '') + '"></i>'; }).join('');
-      return '<tr tabindex="0" data-idx="' + idx + '" class="' + (statusKind(v.Status) === 'risk' ? 'row-risk' : '') + '" aria-label="Open details for ' + esc(v.Vendor) + '">' +
+      return '<tr tabindex="0" data-idx="' + idx + '" class="' + (statusKind(v.Status) === 'risk' ? 'row-risk' : '') + (v.Vendor === state.selectedVendor ? ' row-selected' : '') + '" aria-label="Open details for ' + esc(v.Vendor) + '">' +
         '<td class="c-vendor"><div class="v-name">' + esc(v.Vendor) + '</div><div class="v-type">' + esc(v.VendorType) + '</div></td>' +
         '<td class="c-stage">' + stageTag(v) + '</td>' +
         '<td class="c-step"><div class="step-text">' + esc(v.CurrentStep || '—') + '</div><div class="mini-steps" aria-hidden="true">' + mini + '</div></td>' +
@@ -478,7 +479,8 @@
       '<div class="d-section"><h4>Step progress · ' + esc(v.CurrentStep || 'Not started') + '</h4><ol class="steps' + (k === 'risk' ? ' risk' : '') + '">' + steps + '</ol></div>' +
       '<div class="d-section facts"><div class="fact"><span>Turnaround</span><b>' + esc(v.TurnaroundTime || '—') + '</b></div>' +
       '<div class="fact"><span>Next milestone</span><b>' + esc(v.NextMilestone || '—') + '</b></div></div>' +
-      (k === 'risk' ? '' : '<div class="d-section"><h4>Blocker &amp; mitigation</h4>' + blockerCard + mitCard + '</div>');
+      (k === 'risk' ? '' : '<div class="d-section"><h4>Blocker &amp; mitigation</h4>' + blockerCard + mitCard + '</div>') +
+      '<button class="btn btn-ghost d-sc-link" id="drawer-sc">' + (MKP.SCORECARDS[v.Vendor] ? 'View selection scorecard ↓' : 'Selection status ↓') + '</button>';
 
     var scrim = $('#scrim'), drawer = $('#drawer');
     scrim.hidden = false;
@@ -507,32 +509,58 @@
     }).join('');
   }
 
-  /* ---- vendor selection scorecard ---- */
-  function scoreTotal(v) {
-    var c = MKP.SCORECARD.criteria;
-    return v.scores.reduce(function (sum, s, i) { return sum + s * c[i].weight; }, 0) / 5;
+  /* ---- vendor selection scorecards ---- */
+  function scoreTotal(S, v) {
+    return v.scores.reduce(function (sum, sc, i) { return sum + sc * S.criteria[i].weight; }, 0) / 5;
+  }
+  function selectVendor(name) {
+    state.selectedVendor = name;
+    renderScorecard();
+    $$('#vendor-rows tr').forEach(function (tr) {
+      var v = state.vendors[+tr.dataset.idx];
+      tr.classList.toggle('row-selected', !!v && v.Vendor === name);
+    });
   }
   function renderScorecard() {
-    var S = MKP.SCORECARD;
-    $('#sc-title').textContent = S.title;
+    var awarded = state.vendors.filter(function (v) { return MKP.SCORECARDS[v.Vendor]; });
+    // fall back to the first awarded vendor if the selection is gone (e.g. after a sheet sync)
+    var known = state.vendors.some(function (v) { return v.Vendor === state.selectedVendor; });
+    if (!known) state.selectedVendor = awarded.length ? awarded[0].Vendor : null;
+    var name = state.selectedVendor;
+    var vendor = state.vendors.filter(function (v) { return v.Vendor === name; })[0];
+    var S = MKP.SCORECARDS[name];
+
+    $('#sc-chips').innerHTML = awarded.map(function (v) {
+      return '<button class="pill" data-sc="' + esc(v.Vendor) + '" aria-pressed="' + (v.Vendor === name) + '">' + esc(v.Vendor) + '</button>';
+    }).join('');
+    $('#sc-title').textContent = name ? name + ' selection' : '';
+
+    if (!S) {
+      $('#sc-note').textContent = '';
+      $('#scorecard').innerHTML = '<div class="sc-empty"><p class="sc-empty-title">' + (vendor ? esc(vendor.Vendor) + ': selection not started' : 'No scorecards yet') + '</p>' +
+        '<p>' + (vendor && vendor.NextMilestone ? 'Next: ' + esc(vendor.NextMilestone) + '. ' : '') +
+        'Criteria and weights are locked before the RFI goes out, then candidates are scored against them.</p></div>';
+      return;
+    }
     $('#sc-note').textContent = S.note;
-    var ranked = S.vendors.slice().sort(function (a, b) { return scoreTotal(b) - scoreTotal(a); });
+    var ranked = S.vendors.slice().sort(function (a, b) { return scoreTotal(S, b) - scoreTotal(S, a); });
     var head = '<tr><th scope="col">Criterion</th><th scope="col" class="num">Weight</th>' +
       ranked.map(function (v, i) {
-        return '<th scope="col" class="sc-v' + (i === 0 ? ' win' : '') + '">' + esc(v.name) + '<span>' + esc(v.role) + '</span></th>';
+        return '<th scope="col" class="sc-v' + (i === 0 ? ' win' : '') + '">' + esc(v.name) +
+          '<em>' + esc(v.label) + '</em><span>' + esc(v.role) + '</span></th>';
       }).join('') + '</tr>';
     var rows = S.criteria.map(function (c, ci) {
       return '<tr><td>' + esc(c.name) + '</td><td class="num td-muted">' + c.weight + '%</td>' +
         ranked.map(function (v, i) {
-          var s = v.scores[ci];
+          var sc = v.scores[ci];
           var dots = '';
-          for (var k = 1; k <= 5; k++) dots += '<i class="' + (k <= s ? 'on' : '') + '"></i>';
-          return '<td class="sc-cell' + (i === 0 ? ' win' : '') + (s <= 2 ? ' low' : '') + '"><span class="dots" aria-label="' + s + ' of 5">' + dots + '</span></td>';
+          for (var k = 1; k <= 5; k++) dots += '<i class="' + (k <= sc ? 'on' : '') + '"></i>';
+          return '<td class="sc-cell' + (i === 0 ? ' win' : '') + (sc <= 2 ? ' low' : '') + '"><span class="dots" aria-label="' + sc + ' of 5">' + dots + '</span></td>';
         }).join('') + '</tr>';
     }).join('');
     var total = '<tr class="sc-total"><td>Weighted score</td><td class="num td-muted">100%</td>' +
       ranked.map(function (v, i) {
-        var t = scoreTotal(v);
+        var t = scoreTotal(S, v);
         return '<td class="sc-cell' + (i === 0 ? ' win' : '') + '"><b>' + t.toFixed(0) + '</b><span class="sc-bar"><i style="width:' + t + '%"></i></span></td>';
       }).join('') + '</tr>';
     var gaps = '<tr class="sc-gaps"><td>Gaps &amp; non-answers flagged</td><td></td>' +
@@ -540,7 +568,7 @@
         return '<td class="' + (i === 0 ? 'win' : '') + '"><ul>' + v.gaps.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul></td>';
       }).join('') + '</tr>';
     $('#scorecard').innerHTML = '<div class="sc-scroll"><table class="sctable"><thead>' + head + '</thead><tbody>' + rows + total + gaps + '</tbody></table></div>' +
-      '<p class="sc-foot">Award follows the pre-agreed weights. The runner-up is held as a backup slot, which is the mitigation for the animal-colony risk.</p>';
+      '<p class="sc-foot">' + esc(S.foot) + '</p>';
   }
 
   /* ---- growth factor popover ---- */
@@ -657,7 +685,7 @@
   /* ---- modal ---- */
   function openModal() {
     $('#modal').hidden = false;
-    $('#sheet-url').value = lsGet(LS_URL) || '';
+    $('#sheet-url').value = lsGet(LS_URL) || MKP.DEFAULT_SHEET_URL || '';
     setModalMsg(state.source === 'sheet' ? 'Currently synced with your sheet.' : state.source === 'error' ? 'Last sync failed. Showing the built-in snapshot.' : '', state.source === 'error' ? 'err' : state.source === 'sheet' ? 'ok' : '');
     setTimeout(function () { $('#sheet-url').focus(); }, 30);
   }
@@ -736,20 +764,31 @@
     });
 
     document.addEventListener('click', function (e) {
-      var p = e.target.closest('.pill');
+      var p = e.target.closest('.pill[data-filter]');
       if (!p) return;
       if (p.dataset.filter === 'stage') state.stageFilter = p.dataset.value; else state.statusFilter = p.dataset.value;
       renderVendors();
     });
     $('#vendor-rows').addEventListener('click', function (e) {
       var tr = e.target.closest('tr[data-idx]');
-      if (tr) openDrawer(+tr.dataset.idx, tr);
+      if (!tr) return;
+      selectVendor(state.vendors[+tr.dataset.idx].Vendor);
+      openDrawer(+tr.dataset.idx, tr);
     });
     $('#vendor-rows').addEventListener('keydown', function (e) {
       var tr = e.target.closest('tr[data-idx]');
-      if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDrawer(+tr.dataset.idx, tr); }
+      if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectVendor(state.vendors[+tr.dataset.idx].Vendor); openDrawer(+tr.dataset.idx, tr); }
     });
     $('#drawer-close').addEventListener('click', closeDrawer);
+    $('#sc-chips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sc]');
+      if (b) selectVendor(b.dataset.sc);
+    });
+    $('#drawer-body').addEventListener('click', function (e) {
+      if (!e.target.closest('#drawer-sc')) return;
+      closeDrawer();
+      setTimeout(function () { $('#scorecard-head').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 320);
+    });
     $('#scrim').addEventListener('click', closeDrawer);
 
     $('#btn-template').addEventListener('click', downloadTemplate);
@@ -766,6 +805,12 @@
     $('#sheet-url').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#btn-do-sync').click(); });
     $('#btn-reset').addEventListener('click', function () {
       lsDel(LS_URL);
+      if (MKP.DEFAULT_SHEET_URL) {
+        // back to the program's default Google Sheet (built-in data stays the fallback)
+        $('#sheet-url').value = MKP.DEFAULT_SHEET_URL;
+        syncFrom(MKP.DEFAULT_SHEET_URL, true);
+        return;
+      }
       $('#sheet-url').value = '';
       state.vendors = MKP.DEFAULT_VENDORS.slice();
       state.source = 'default';
@@ -808,8 +853,9 @@
   bind();
   showView(location.hash.slice(1) || 'dashboard');
   renderAllData();
-  var saved = lsGet(LS_URL);
-  if (saved) syncFrom(saved, false);
+  // a link pasted in this browser overrides the program default; built-in data is the fallback
+  var sheetUrl = lsGet(LS_URL) || MKP.DEFAULT_SHEET_URL;
+  if (sheetUrl) syncFrom(sheetUrl, false);
 
   /* exposed for quick console checks */
   MKP._test = { parseCSV: parseCSV, toCSV: toCSV, rowsToVendors: rowsToVendors, computeTimeline: computeTimeline, toCsvUrl: toCsvUrl };
