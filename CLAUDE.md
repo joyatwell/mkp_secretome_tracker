@@ -5,7 +5,7 @@ Static single-page app for GitHub Pages. **No build step, no backend, no npm.** 
 ## Files
 | File | Role |
 |---|---|
-| `index.html` | Markup for header, banner, 3 tabs, drawer, sync modal, update modal, and growth-factor popover. Static About-tab content (story, "Where Claude fell short" log, science cards, patent card) and the link-preview meta tags live here. |
+| `index.html` | Markup for header, banner, 3 tabs, drawer, sync modal, update modal, and growth-factor popover. Static About-tab content (story, science cards, patent card) and the link-preview meta tags live here. |
 | `assets/styles.css` | Whole design system: tokens on `:root`, then components, then responsive rules. |
 | `assets/data.js` | All editable data on `window.MKP`: `COLUMNS`, `DEFAULT_VENDORS`, `STEPS`, `STAGES`, `TIMELINE`, `GROWTH_FACTORS` (popover text), `RISKS`, `ASSUMPTIONS`, `SCORECARD`. |
 | `assets/app.js` | One IIFE: CSV parse/serialize, Google Sheet sync, timeline model, renderers, events. |
@@ -13,6 +13,8 @@ Static single-page app for GitHub Pages. **No build step, no backend, no npm.** 
 | `.nojekyll` | Stops GitHub Pages from running Jekyll. |
 
 Scripts load in order `data.js` → `app.js`, as plain `<script>` tags (no modules, so `file://` works).
+
+**Cache-busting:** `index.html` loads the CSS and JS with a `?v=N` query. Bump `N` on all three links every time `styles.css`, `data.js` or `app.js` changes, or visitors may keep stale files for a while after a GitHub Pages deploy.
 
 ## Visual design system ("Clean Biotech / Anthropic Light Mode")
 - Canvas `#FAF9F6`, cards `#FFFFFF` with a `#E7E5E0` border, ink `#1C2430`, secondary text `#5A6577`.
@@ -46,7 +48,7 @@ KPIs are derived from the vendor data:
 - Tab order is About the Project → Program Dashboard → Vendor Tracker (`VIEWS` in `app.js`), but the page **lands on Program Dashboard** unless the URL has `#about` or `#vendors`.
 - Dashboard: KPIs, "Generate Month 5 Program Update" (plain text built by `buildUpdate()` from the vendors, the timeline and the current slider scenario), stage cards, Gantt plus simulator, and the risk register with assumptions.
 - Vendor Tracker: filters, table, drawer, and the weighted selection scorecard. Totals are computed from `SCORECARD` weights, and vendors are ranked by score.
-- About: origin story, the "Where Claude fell short" log, science cards (growth-factor tags open a popover, which becomes a bottom sheet at ≤720px), and the patent card. The inventor name stays as published, with a name-change note.
+- About: origin story, science cards, and the patent card. The science cards stay short. Extra detail sits behind `.more-btn` expanders: "Why this could beat current care" and "What is an MKP?". Growth-factor tags open a popover, which becomes a bottom sheet at ≤720px. Keep these text-only; no inline illustrations. The inventor name stays as published, with a name-change note.
 
 ## Google Sheet sync
 - The modal saves the URL to `localStorage` (`mkp.sheetUrl`). On load the app auto-syncs if a URL is saved.

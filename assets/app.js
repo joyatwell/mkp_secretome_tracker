@@ -744,6 +744,15 @@
       setModalMsg('Reset to the built-in Month 5 snapshot. Saved link cleared.', 'ok');
     });
 
+    $$('.more-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var open = b.getAttribute('aria-expanded') !== 'true';
+        var panel = document.getElementById(b.getAttribute('aria-controls'));
+        b.setAttribute('aria-expanded', String(open));
+        panel.dataset.open = String(open);
+        if (open) panel.removeAttribute('inert'); else panel.setAttribute('inert', '');
+      });
+    });
     $$('.gf').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); openGF(b); }); });
     $('#gf-pop-close').addEventListener('click', closeGF);
     document.addEventListener('click', function (e) {
