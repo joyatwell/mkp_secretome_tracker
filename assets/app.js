@@ -692,9 +692,9 @@
   function closeModal() { $('#modal').hidden = true; $('#btn-sync').focus(); }
 
   /* ---- tabs ---- */
-  var VIEWS = ['about', 'dashboard', 'vendors'];  // tab order; default view is still 'dashboard'
+  var VIEWS = ['about', 'dashboard', 'vendors'];  // tab order; the page lands on 'about'
   function showView(name, push) {
-    if (VIEWS.indexOf(name) < 0) name = 'dashboard';
+    if (VIEWS.indexOf(name) < 0) name = 'about';
     if (gfTrigger) { gfTrigger.setAttribute('aria-expanded', 'false'); gfTrigger = null; $('#gf-pop').hidden = true; }
     VIEWS.forEach(function (v) {
       $('#view-' + v).hidden = v !== name;
@@ -851,7 +851,7 @@
 
   /* ---------------- boot ---------------- */
   bind();
-  showView(location.hash.slice(1) || 'dashboard');
+  showView(location.hash.slice(1) || 'about');
   renderAllData();
   // a link pasted in this browser overrides the program default; built-in data is the fallback
   var sheetUrl = lsGet(LS_URL) || MKP.DEFAULT_SHEET_URL;

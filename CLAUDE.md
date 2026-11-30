@@ -47,7 +47,7 @@ KPIs are derived from the vendor data:
 - In parallel mode this gives about 9 weeks of buffer, so total lead time can reach 4 months before Stage 2 moves.
 
 ## Tabs and views
-- Tab order is About the Project → Program Dashboard → Vendor Tracker (`VIEWS` in `app.js`), but the page **lands on Program Dashboard** unless the URL has `#about` or `#vendors`.
+- Tab order is About the Project → Program Dashboard → Vendor Tracker (`VIEWS` in `app.js`), and the page **lands on About the Project** unless the URL has `#dashboard` or `#vendors`.
 - Dashboard: KPIs, "Generate Month 5 Program Update" (plain text built by `buildUpdate()` from the vendors, the timeline and the current slider scenario), stage cards, Gantt plus simulator, and the risk register with assumptions.
 - Vendor Tracker: filters, table, drawer, and the weighted selection scorecard.
   - `SCORECARDS` is keyed by the exact `Vendor` name, and only vendors already awarded a contract have one.
