@@ -36,7 +36,8 @@ Values are read loosely:
 KPIs are derived from the vendor data:
 - Active Vendors counts rows where `CurrentStep` maps to Active Execution.
 - Flagged At Risk counts At Risk rows.
-- Time Saved is the sequential finish minus the parallel finish, taken from `TIMELINE`.
+- Time Saved is the sequential finish minus the parallel finish, taken from `TIMELINE`. It is no longer a KPI card, but it is still used in the program update and the Gantt "saved" band.
+- The dashboard has 4 KPI cards: Current Phase, Active Vendors, Flagged At Risk, Next Stage Gate. Each shows a `.kpi-pop` detail panel on hover or focus (tap on phones): the stage status, the names of active vendors with their next milestone, each at-risk vendor with its blocker and mitigation, and the Stage 1 kill criteria.
 
 `MKP.TIMELINE` is in months, where Month N spans `[N-1, N)`. Each row has `par` and `seq` windows, each with `con` (contracting) and `exe` (execution). The slip simulator works like this:
 - The animal lead time runs from `lead[mode].leadStart` for `quotedWeeks + slip` weeks.

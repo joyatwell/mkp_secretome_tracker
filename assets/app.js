@@ -217,17 +217,47 @@
   /* ---------------- renderers ---------------- */
   function renderKPIs() {
     var m = metrics();
+    var v = state.vendors;
+    var activeList = v.filter(function (x) { return stepIndex(x.CurrentStep) === 4; });
     var riskNames = m.risk.map(function (r) { return r.Vendor; }).join(', ');
+    var gateMonth = monthOf(m.nextGate.at);
+    var monthsToGate = gateMonth - Math.ceil(MKP.TIMELINE.today);
+    var stage1 = MKP.STAGES[0];
+    var parallel = v.filter(function (x) { return stageNum(x.Stage) === 2 && statusKind(x.Status) !== 'queued'; });
+
+    function li(title, body) { return '<li><b>' + esc(title) + '</b>' + (body ? '<span>' + esc(body) + '</span>' : '') + '</li>'; }
+
     var cards = [
-      { label: 'Current Phase', value: 'Month 5', sub: 'Mid Stage 1', cls: 'kpi-accent' },
-      { label: 'Active Vendors', value: m.active + ' of ' + m.total, sub: 'in active execution' },
-      { label: 'Flagged At Risk', value: String(m.risk.length), sub: m.risk.length ? riskNames : 'No vendors flagged', cls: m.risk.length ? 'kpi-risk' : '' },
-      { label: 'Time Saved (Parallel Contracting)', value: '~' + Math.round(m.saved) + ' Months', sub: 'vs. sequential contracting', cls: 'kpi-saved' },
-      { label: 'Next Stage Gate', value: 'Month ' + monthOf(m.nextGate.at), sub: m.nextGate.label }
+      { label: 'Current Phase', value: 'Month 5', sub: 'Mid Stage 1', cls: 'kpi-accent',
+        title: stage1.title + ' · ' + stage1.months,
+        detail: '<ul class="kp-list">' +
+          li('Stage 1 executing', activeList.length + ' vendor' + (activeList.length === 1 ? '' : 's') + ' producing and testing secretome lots.') +
+          li('Stage 2 contracting in parallel', parallel.length ? parallel.map(function (x) { return x.Vendor; }).join(', ') + ' started at Month 5.' : 'Not started.') +
+          li(monthsToGate + ' months to the gate', 'Month ' + gateMonth + ' ' + m.nextGate.label + '.') + '</ul>' },
+      { label: 'Active Vendors', value: m.active + ' of ' + m.total, sub: 'in active execution',
+        title: 'In active execution',
+        detail: activeList.length
+          ? '<ul class="kp-list">' + activeList.map(function (x) { return li(x.Vendor, 'Next: ' + (x.NextMilestone || '—')); }).join('') + '</ul>'
+          : '<p class="kp-empty">No vendors in active execution.</p>' },
+      { label: 'Flagged At Risk', value: String(m.risk.length), sub: m.risk.length ? riskNames : 'No vendors flagged', cls: m.risk.length ? 'kpi-risk' : '',
+        title: m.risk.length ? 'Why ' + (m.risk.length === 1 ? 'it is' : 'they are') + ' at risk' : 'At risk',
+        detail: m.risk.length
+          ? m.risk.map(function (x) {
+              return '<div class="kp-risk"><b>' + esc(x.Vendor) + '</b>' +
+                (!isNone(x.Blocker) ? '<p><span class="kp-tag kp-tag-amber">Issue</span>' + esc(x.Blocker) + '</p>' : '') +
+                (x.Mitigation ? '<p><span class="kp-tag kp-tag-teal">Mitigation</span>' + esc(x.Mitigation) + '</p>' : '') + '</div>';
+            }).join('')
+          : '<p class="kp-empty">No vendors flagged at risk.</p>' },
+      { label: 'Next Stage Gate', value: 'Month ' + gateMonth, sub: m.nextGate.label,
+        title: 'Kill criteria at this gate',
+        detail: '<ul class="kp-list kp-kill">' + stage1.kill.map(function (k) { return '<li><span>' + esc(k) + '</span></li>'; }).join('') + '</ul>' }
     ];
-    $('#kpis').innerHTML = cards.map(function (c) {
-      return '<div class="card kpi ' + (c.cls || '') + '"><div class="kpi-label">' + esc(c.label) + '</div>' +
-        '<div class="kpi-value">' + esc(c.value) + '</div><div class="kpi-sub">' + esc(c.sub) + '</div></div>';
+    $('#kpis').innerHTML = cards.map(function (c, i) {
+      return '<div class="card kpi ' + (c.cls || '') + '" tabindex="0" aria-describedby="kp-' + i + '">' +
+        '<svg class="kpi-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>' +
+        '<div class="kpi-label">' + esc(c.label) + '</div>' +
+        '<div class="kpi-value">' + esc(c.value) + '</div><div class="kpi-sub">' + esc(c.sub) + '</div>' +
+        '<div class="kpi-pop" role="tooltip" id="kp-' + i + '"><p class="kp-title">' + esc(c.title) + '</p>' + c.detail + '</div></div>';
     }).join('');
     $('#dash-source').textContent = state.source === 'sheet' ? 'Vendor metrics synced from Google Sheet' : 'Vendor metrics from built-in Month 5 snapshot';
   }
