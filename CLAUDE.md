@@ -9,7 +9,7 @@ Static single-page app for GitHub Pages. **No build step, no backend, no npm.** 
 | `assets/styles.css` | Whole design system: tokens on `:root`, then components, then responsive rules. |
 | `assets/data.js` | All editable data on `window.MKP`: `COLUMNS`, `DEFAULT_VENDORS`, `STEPS`, `STAGES`, `TIMELINE`, `GROWTH_FACTORS` (popover text), `RISKS`, `ASSUMPTIONS`, `DEFAULT_SHEET_URL`, `SCORECARD_DEFAULT`, `SCORECARDS`. |
 | `assets/app.js` | One IIFE: CSV parse/serialize, Google Sheet sync, timeline model, renderers, events. |
-| `assets/og-image.png` | 1200×630 link-preview image. The `og:`/`twitter:` tags assume the site is at `https://joyatwell.github.io/mkp_secretome_tracker/`; update them if it moves. |
+| `assets/og-image.png` | 1200×630 link-preview image. The `og:`/`twitter:` tags assume the site is at `https://joyatwell.github.io/work-sample/`; update them if it moves. |
 | `.nojekyll` | Stops GitHub Pages from running Jekyll. |
 
 Scripts load in order `data.js` → `app.js`, as plain `<script>` tags (no modules, so `file://` works).
