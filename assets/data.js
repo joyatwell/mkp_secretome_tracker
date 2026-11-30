@@ -186,3 +186,71 @@ MKP.TIMELINE = {
     seq: { leadStart: 9 }    // reservation only after the Month 9 gate
   }
 };
+
+/* Growth factor explainers for the clickable tags on the About tab. */
+MKP.GROWTH_FACTORS = {
+  PDGF: {
+    name: 'Platelet-Derived Growth Factor',
+    what: 'A family of growth factors (PDGF-AA, -AB, -BB) stored in platelet α-granules and released within minutes of injury.',
+    how: 'Calls fibroblasts, smooth-muscle cells and macrophages into the wound and makes them divide. That starts granulation tissue, the new tissue that fills the wound bed. It also recruits support cells (pericytes) that stabilize new blood vessels.',
+    why: 'Recombinant PDGF-BB (becaplermin) is the only FDA-approved growth factor for DFU, so it is the benchmark. Stage 1 neutralizes PDGF on its own to test whether the secretome does more than PDGF alone. Stage 2 requires non-inferiority to recombinant PDGF-BB.'
+  },
+  VEGF: {
+    name: 'Vascular Endothelial Growth Factor',
+    what: 'The main signal for building new blood vessels (angiogenesis), mostly as VEGF-A.',
+    how: 'Makes the cells that line blood vessels (endothelial cells) multiply and migrate, so new capillaries sprout into the wound. Those vessels deliver the oxygen and nutrients that rebuilding tissue needs.',
+    why: 'Impaired angiogenesis is a core defect in diabetic wounds: high glucose blunts VEGF signaling and the wound bed stays poorly perfused. VEGF is aimed directly at that deficit.'
+  },
+  EGF: {
+    name: 'Epidermal Growth Factor',
+    what: 'A small growth factor that acts on the cells of the skin surface (keratinocytes).',
+    how: 'Drives keratinocyte proliferation and migration across the wound, so the skin surface grows back over it (re-epithelialization). That is the step that visibly closes the wound.',
+    why: 'Re-epithelialization is the closure endpoint, scored on blinded histology in Stage 2. Chronic wounds are rich in proteases that break EGF down, which is one reason a sustained multi-factor supply may help.'
+  },
+  'TGF-β': {
+    name: 'Transforming Growth Factor-beta',
+    what: 'A multifunctional signal (mainly TGF-β1) that coordinates inflammation and matrix building.',
+    how: 'Recruits immune cells, then turns fibroblasts into myofibroblasts that lay down collagen and contract the wound. It sets how strong, and how scarred, the repaired tissue is.',
+    why: 'TGF-β is double-edged: too much drives fibrosis and poor scar quality. That is why Stage 2 includes blinded picrosirius-red scar scoring as a kill criterion, before any GMP spend.'
+  }
+};
+
+/* Risk register (dashboard). Stage = where the control sits. */
+MKP.RISKS = [
+  { risk: 'Lot-to-lot potency varies more than 2-fold', control: 'Consistency testing in Stage 1, not Stage 3; donor pooling built into the process; blending as fallback.', stage: 1 },
+  { risk: 'One factor explains the whole effect', control: 'Single-factor neutralization panel in Stage 1, treated as a real kill criterion.', stage: 1 },
+  { risk: 'Culture cannot scale', control: 'Scale demonstrated in Stage 1, not assumed; second culture vendor qualified before Stage 2.', stage: 1 },
+  { risk: 'Animal study executed poorly', control: 'Wound-healing specialist, not a generalist; historical vehicle-control variance requested before award; histology scored blind by one named reader.', stage: 2 },
+  { risk: 'Closure speed costs scar quality', control: 'The material contains TGF-β; picrosirius red scoring in Stage 2, before any GMP spend.', stage: 2 },
+  { risk: 'CMC becomes the critical path', control: 'It almost always does: manufacturing workstream starts during Stage 2, and the potency assay is qualified early.', stage: 3 }
+];
+
+/* Assumptions a scope written from outside cannot settle on paper. */
+MKP.ASSUMPTIONS = [
+  { title: 'Capacity and lead times', body: 'A CDMO with the right capability and a six-month queue changes the sequence more than any decision in this plan.' },
+  { title: 'Quotes against budget', body: 'Parallel contracting assumes holding two vendors on standby costs less than the delay it avoids. Real quotes settle that.' },
+  { title: 'Appetite for overlap', body: 'Qualifying the next stage early means spending against a program that could still stop. That call belongs above the program lead.' },
+  { title: 'Potency assay agreement', body: 'It becomes the release specification, so it is settled with the science lead before Stage 1 contracting, not negotiated afterwards.' }
+];
+
+/* Weighted RFI scorecard for the Wound-Healing CRO award (anonymized). */
+MKP.SCORECARD = {
+  title: 'Wound-Healing CRO selection',
+  note: 'Weights locked at Month 4, before any RFI response arrived. Scores 1–5 from identical-question RFIs and capability calls.',
+  criteria: [
+    { name: 'Diabetic wound model experience (splinted db/db)', weight: 25 },
+    { name: 'Historical vehicle-control variance provided', weight: 20 },
+    { name: 'Animal colony availability & lead time', weight: 20 },
+    { name: 'Blinded histology hand-off & raw-data terms', weight: 15 },
+    { name: 'QA / audit readiness', weight: 10 },
+    { name: 'Cost vs. budget', weight: 10 }
+  ],
+  vendors: [
+    { name: 'Vendor A', role: 'Awarded (primary)', scores: [5, 4, 3, 5, 4, 3],
+      gaps: ['Colony lead time quoted at 6–8 wks; refundable reservation placed at Month 5.'] },
+    { name: 'Vendor B', role: 'Backup slot held', scores: [4, 3, 5, 3, 4, 4],
+      gaps: ['Vehicle-control variance from only 2 historical studies.', 'Raw instrument files not offered by default; added to SOW.'] },
+    { name: 'Vendor C', role: 'Not selected', scores: [3, 1, 4, 2, 3, 5],
+      gaps: ['Did not provide historical vehicle-control variance (non-answer).', 'Generalist model lab; no blinded external reader workflow.'] }
+  ]
+};

@@ -5,10 +5,11 @@ Static single-page app for GitHub Pages. **No build step, no backend, no npm.** 
 ## Files
 | File | Role |
 |---|---|
-| `index.html` | Markup for header, banner, 3 tabs, drawer, and sync modal. Static content (About tab, patent card) lives here. |
+| `index.html` | Markup for header, banner, 3 tabs, drawer, sync modal, update modal, and growth-factor popover. Static About-tab content (story, "Where Claude fell short" log, science cards, patent card) and the link-preview meta tags live here. |
 | `assets/styles.css` | Whole design system: tokens on `:root`, then components, then responsive rules. |
-| `assets/data.js` | All editable data on `window.MKP`: `COLUMNS`, `DEFAULT_VENDORS`, `STEPS`, `STAGES`, `TIMELINE`. |
+| `assets/data.js` | All editable data on `window.MKP`: `COLUMNS`, `DEFAULT_VENDORS`, `STEPS`, `STAGES`, `TIMELINE`, `GROWTH_FACTORS` (popover text), `RISKS`, `ASSUMPTIONS`, `SCORECARD`. |
 | `assets/app.js` | One IIFE: CSV parse/serialize, Google Sheet sync, timeline model, renderers, events. |
+| `assets/og-image.png` | 1200×630 link-preview image. The `og:`/`twitter:` tags assume the site is at `https://joyatwell.github.io/mkp_secretome_tracker/`; update them if it moves. |
 | `.nojekyll` | Stops GitHub Pages from running Jekyll. |
 
 Scripts load in order `data.js` → `app.js`, as plain `<script>` tags (no modules, so `file://` works).
@@ -40,6 +41,12 @@ KPIs are derived from the vendor data:
 - Dosing needs that lead time to finish `acclimMonths` before the Wound-Healing CRO `exe` start.
 - Any overrun shifts every segment and gate that starts at or after that point.
 - In parallel mode this gives about 9 weeks of buffer, so total lead time can reach 4 months before Stage 2 moves.
+
+## Tabs and views
+- Tab order is About the Project → Program Dashboard → Vendor Tracker (`VIEWS` in `app.js`), but the page **lands on Program Dashboard** unless the URL has `#about` or `#vendors`.
+- Dashboard: KPIs, "Generate Month 5 Program Update" (plain text built by `buildUpdate()` from the vendors, the timeline and the current slider scenario), stage cards, Gantt plus simulator, and the risk register with assumptions.
+- Vendor Tracker: filters, table, drawer, and the weighted selection scorecard. Totals are computed from `SCORECARD` weights, and vendors are ranked by score.
+- About: origin story, the "Where Claude fell short" log, science cards (growth-factor tags open a popover, which becomes a bottom sheet at ≤720px), and the patent card. The inventor name stays as published, with a name-change note.
 
 ## Google Sheet sync
 - The modal saves the URL to `localStorage` (`mkp.sheetUrl`). On load the app auto-syncs if a URL is saved.

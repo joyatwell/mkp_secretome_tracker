@@ -466,6 +466,164 @@
     if (state.drawerReturn && state.drawerReturn.focus) state.drawerReturn.focus();
   }
 
+  /* ---- risk register & assumptions ---- */
+  function renderRisks() {
+    $('#risk-rows').innerHTML = MKP.RISKS.map(function (r) {
+      return '<tr><td class="r-risk">' + esc(r.risk) + '</td><td class="td-muted">' + esc(r.control) + '</td>' +
+        '<td><span class="stage-tag" style="--c:' + STAGE_COLORS[r.stage] + '"><i></i>Stage ' + r.stage + '</span></td></tr>';
+    }).join('');
+    $('#assumptions').innerHTML = MKP.ASSUMPTIONS.map(function (a) {
+      return '<li><b>' + esc(a.title) + '</b><span>' + esc(a.body) + '</span></li>';
+    }).join('');
+  }
+
+  /* ---- vendor selection scorecard ---- */
+  function scoreTotal(v) {
+    var c = MKP.SCORECARD.criteria;
+    return v.scores.reduce(function (sum, s, i) { return sum + s * c[i].weight; }, 0) / 5;
+  }
+  function renderScorecard() {
+    var S = MKP.SCORECARD;
+    $('#sc-title').textContent = S.title;
+    $('#sc-note').textContent = S.note;
+    var ranked = S.vendors.slice().sort(function (a, b) { return scoreTotal(b) - scoreTotal(a); });
+    var head = '<tr><th scope="col">Criterion</th><th scope="col" class="num">Weight</th>' +
+      ranked.map(function (v, i) {
+        return '<th scope="col" class="sc-v' + (i === 0 ? ' win' : '') + '">' + esc(v.name) + '<span>' + esc(v.role) + '</span></th>';
+      }).join('') + '</tr>';
+    var rows = S.criteria.map(function (c, ci) {
+      return '<tr><td>' + esc(c.name) + '</td><td class="num td-muted">' + c.weight + '%</td>' +
+        ranked.map(function (v, i) {
+          var s = v.scores[ci];
+          var dots = '';
+          for (var k = 1; k <= 5; k++) dots += '<i class="' + (k <= s ? 'on' : '') + '"></i>';
+          return '<td class="sc-cell' + (i === 0 ? ' win' : '') + (s <= 2 ? ' low' : '') + '"><span class="dots" aria-label="' + s + ' of 5">' + dots + '</span></td>';
+        }).join('') + '</tr>';
+    }).join('');
+    var total = '<tr class="sc-total"><td>Weighted score</td><td class="num td-muted">100%</td>' +
+      ranked.map(function (v, i) {
+        var t = scoreTotal(v);
+        return '<td class="sc-cell' + (i === 0 ? ' win' : '') + '"><b>' + t.toFixed(0) + '</b><span class="sc-bar"><i style="width:' + t + '%"></i></span></td>';
+      }).join('') + '</tr>';
+    var gaps = '<tr class="sc-gaps"><td>Gaps &amp; non-answers flagged</td><td></td>' +
+      ranked.map(function (v, i) {
+        return '<td class="' + (i === 0 ? 'win' : '') + '"><ul>' + v.gaps.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul></td>';
+      }).join('') + '</tr>';
+    $('#scorecard').innerHTML = '<div class="sc-scroll"><table class="sctable"><thead>' + head + '</thead><tbody>' + rows + total + gaps + '</tbody></table></div>' +
+      '<p class="sc-foot">Award follows the pre-agreed weights. The runner-up is held as a backup slot, which is the mitigation for the animal-colony risk.</p>';
+  }
+
+  /* ---- growth factor popover ---- */
+  var gfTrigger = null;
+  function openGF(btn) {
+    var key = btn.dataset.gf, g = MKP.GROWTH_FACTORS[key];
+    if (!g) return;
+    if (gfTrigger === btn) { closeGF(); return; }
+    if (gfTrigger) gfTrigger.setAttribute('aria-expanded', 'false');
+    gfTrigger = btn;
+    btn.setAttribute('aria-expanded', 'true');
+    $('#gf-pop-abbr').textContent = key;
+    $('#gf-pop-title').textContent = g.name;
+    $('#gf-pop-body').innerHTML =
+      '<div class="gf-sec"><h4>What it is</h4><p>' + esc(g.what) + '</p></div>' +
+      '<div class="gf-sec"><h4>How it works in wound healing</h4><p>' + esc(g.how) + '</p></div>' +
+      '<div class="gf-sec gf-why"><h4>Why it matters for this program</h4><p>' + esc(g.why) + '</p></div>';
+    var pop = $('#gf-pop');
+    pop.hidden = false;
+    positionGF();
+    $('#gf-pop-close').focus({ preventScroll: true });
+  }
+  function positionGF() {
+    if (!gfTrigger) return;
+    var pop = $('#gf-pop'), r = gfTrigger.getBoundingClientRect();
+    if (window.innerWidth <= 720) { pop.style.left = pop.style.top = pop.style.width = ''; return; }  // CSS bottom sheet
+    var vw = document.documentElement.clientWidth, w = Math.min(360, vw - 32);
+    pop.style.width = w + 'px';
+    var left = Math.min(Math.max(16, r.left + r.width / 2 - w / 2), vw - w - 16);
+    var ph = pop.offsetHeight;
+    var below = r.bottom + 10, above = r.top - 10 - ph;
+    var top = (below + ph > window.innerHeight - 8 && above > 8) ? above : below;
+    pop.style.left = (left + window.scrollX) + 'px';
+    pop.style.top = (top + window.scrollY) + 'px';
+  }
+  function closeGF() {
+    $('#gf-pop').hidden = true;
+    if (gfTrigger) { gfTrigger.setAttribute('aria-expanded', 'false'); gfTrigger.focus({ preventScroll: true }); }
+    gfTrigger = null;
+  }
+
+  /* ---- program update generator ---- */
+  function buildUpdate() {
+    var m = metrics();
+    var tl = computeTimeline(state.mode, state.slip);
+    var base = computeTimeline(state.mode, 0);
+    var impactWeeks = Math.round((tl.finish - base.finish) * MKP.TIMELINE.weeksPerMonth);
+    var src = state.source === 'sheet' ? 'Google Sheet (synced ' + state.syncedAt.toLocaleDateString() + ')' : 'built-in Month 5 snapshot';
+    var rag = m.risk.length ? 'AMBER' : 'GREEN';
+    var L = [];
+    L.push('MKP SECRETOME PROGRAM: MONTH 5 UPDATE');
+    L.push('Source: ' + src + ' · Plan: ' + (state.mode === 'par' ? 'parallelized' : 'sequential') + ' contracting');
+    L.push('');
+    L.push('OVERALL: ' + rag);
+    if (m.risk.length) {
+      L.push(m.risk.length + ' vendor' + (m.risk.length > 1 ? 's' : '') + ' at risk (' + m.risk.map(function (v) { return v.Vendor; }).join(', ') + '). ' +
+        (impactWeeks === 0 ? 'Mitigation in place; no change to program dates.' : 'Current scenario moves program dates by +' + impactWeeks + ' wks.'));
+    } else {
+      L.push('All vendors on track or queued as planned.');
+    }
+    L.push(m.active + ' of ' + m.total + ' vendors in active execution. Next gate: Month ' + monthOf(m.nextGate.at) + ' (' + m.nextGate.label + ').');
+    L.push('Phase 1 readiness: Month ' + monthOf(tl.finish) + (impactWeeks ? ' (+' + impactWeeks + ' wks vs. plan)' : ' (on plan)') + '. Parallel contracting saves ~' + Math.round(m.saved) + ' months vs. sequential.');
+    if (state.slip > 0) L.push('Scenario modeled: +' + state.slip + '-wk animal lead-time slip at the Wound-Healing CRO.');
+    L.push('');
+    MKP.STAGES.forEach(function (st) {
+      var vs = state.vendors.filter(function (v) { return stageNum(v.Stage) === st.id; });
+      L.push('STAGE ' + st.id + ': ' + st.title.toUpperCase() + ' (' + st.months + ')');
+      if (!vs.length) L.push('  No vendors listed.');
+      vs.forEach(function (v) {
+        var k = statusKind(v.Status);
+        L.push('  • ' + v.Vendor + ' [' + (statusLabel(k) || v.Status || '—') + ']: ' + (v.CurrentStep || '—') + '. Next: ' + (v.NextMilestone || '—'));
+      });
+      L.push('');
+    });
+    if (m.risk.length) {
+      L.push('RISKS & MITIGATIONS');
+      m.risk.forEach(function (v) {
+        L.push('  • ' + v.Vendor);
+        if (!isNone(v.Blocker)) L.push('    Issue: ' + v.Blocker);
+        if (v.Mitigation) L.push('    Mitigation: ' + v.Mitigation);
+      });
+      L.push('');
+    }
+    L.push('DECISIONS NEEDED');
+    var d = 1;
+    m.risk.forEach(function (v) { L.push('  ' + (d++) + '. Approve mitigation spend for ' + v.Vendor + ' (see above).'); });
+    L.push('  ' + (d++) + '. Confirm potency acceptance threshold with science lead ahead of the Month ' + monthOf(m.nextGate.at) + ' gate.');
+    L.push('  ' + (d++) + '. Confirm appetite to keep qualifying Stage 3 vendors before the Stage 2 readout (GMP CDMO RFI planned for Month 15).');
+    L.push('');
+    L.push('Prepared by Joy C. Atwell, M.S. · Drafted from the program tracker.');
+    return L.join('\n');
+  }
+  function openUpdate() {
+    $('#update-kicker').textContent = 'Draft · ' + new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    $('#update-text').value = buildUpdate();
+    $('#update-msg').textContent = '';
+    $('#update-modal').hidden = false;
+    setTimeout(function () { $('#btn-copy-update').focus(); }, 30);
+  }
+  function closeUpdate() { $('#update-modal').hidden = true; $('#btn-update').focus(); }
+  function copyUpdate() {
+    var ta = $('#update-text'), msg = $('#update-msg');
+    function fallback() {
+      ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      msg.textContent = ok ? 'Copied.' : 'Select the text and copy it manually.';
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(ta.value).then(function () { msg.textContent = 'Copied.'; }, fallback);
+    } else fallback();
+  }
+
   /* ---- modal ---- */
   function openModal() {
     $('#modal').hidden = false;
@@ -476,9 +634,10 @@
   function closeModal() { $('#modal').hidden = true; $('#btn-sync').focus(); }
 
   /* ---- tabs ---- */
-  var VIEWS = ['dashboard', 'vendors', 'about'];
+  var VIEWS = ['about', 'dashboard', 'vendors'];  // tab order; default view is still 'dashboard'
   function showView(name, push) {
     if (VIEWS.indexOf(name) < 0) name = 'dashboard';
+    if (gfTrigger) { gfTrigger.setAttribute('aria-expanded', 'false'); gfTrigger = null; $('#gf-pop').hidden = true; }
     VIEWS.forEach(function (v) {
       $('#view-' + v).hidden = v !== name;
       var t = $('#tab-' + v);
@@ -496,6 +655,8 @@
     renderGantt();
     renderVendors();
     renderBadge();
+    renderRisks();
+    renderScorecard();
   }
 
   /* ---------------- events ---------------- */
@@ -583,9 +744,24 @@
       setModalMsg('Reset to the built-in Month 5 snapshot. Saved link cleared.', 'ok');
     });
 
+    $$('.gf').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); openGF(b); }); });
+    $('#gf-pop-close').addEventListener('click', closeGF);
+    document.addEventListener('click', function (e) {
+      if (gfTrigger && !e.target.closest('#gf-pop') && !e.target.closest('.gf')) closeGF();
+    });
+    window.addEventListener('resize', positionGF);
+
+    $('#btn-update').addEventListener('click', openUpdate);
+    $('#update-close').addEventListener('click', closeUpdate);
+    $('#update-modal').addEventListener('click', function (e) { if (e.target.id === 'update-modal') closeUpdate(); });
+    $('#btn-copy-update').addEventListener('click', copyUpdate);
+
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if (!$('#modal').hidden) closeModal(); else closeDrawer();
+      if (!$('#gf-pop').hidden) closeGF();
+      else if (!$('#update-modal').hidden) closeUpdate();
+      else if (!$('#modal').hidden) closeModal();
+      else closeDrawer();
     });
   }
 
